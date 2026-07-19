@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding of Hafid &amp; Lia — 30 May 2026</title>
+  <meta name="description" content="You are invited to celebrate the union of Hafid & Lia on Saturday, 30 May 2026." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <!-- Supabase JS v2 via CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="stylesheet" href="style.css" />
+  <!-- <link rel="stylesheet" href="css/flower-decoration.css"> -->
+</head>
+<body>
+  <div class="app-shell">
+
+  <!-- ============================================================
+       BACKGROUND MUSIC
+       Ganti src di bawah dengan file musik kamu sendiri, contoh:
+       assets/audio/wedding-song.mp3
+  ============================================================ -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/audio/wedding-song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <button id="music-toggle" class="music-toggle" type="button" aria-label="Putar musik" aria-pressed="false">
+    <span class="music-toggle__disc" aria-hidden="true"></span>
+    <span class="music-toggle__icon" aria-hidden="true"></span>
+  </button>
+
+  <button id="autoscroll-toggle" class="autoscroll-toggle" type="button" aria-label="Matikan auto scroll" aria-pressed="true">
+    <span class="autoscroll-toggle__icon" aria-hidden="true">
+      <span></span>
+      <span></span>
+    </span>
+  </button>
+
+  <canvas id="petals-canvas" class="petals-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============================================================
+       LOADING SCREEN
+  ============================================================ -->
+  <div id="loading-screen" aria-hidden="true">
+    <div class="loading-content">
+      <div class="loading-initials">H <span>&amp;</span> L</div>
+      <div class="loading-line"></div>
+      <p class="loading-tagline">We&rsquo;re Getting Married</p>
+    </div>
+  </div>
+
+  <section id="opening-cover" class="opening-cover" aria-label="Wedding invitation cover">
+    <div class="opening-cover__backdrop"></div>
+    <div class="opening-cover__content">
+      <p class="opening-cover__eyebrow">Wedding Invitation</p>
+      <div class="opening-cover__monogram">H <span>&amp;</span> L</div>
+      <p class="opening-cover__intro">Kepada Yth.</p>
+      <h2 id="guest-name-display" class="opening-cover__guest">Nama Tamu Undangan</h2>
+      <p class="opening-cover__note">Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di hari bahagia kami.</p>
+
+      <div class="opening-cover__countdown" aria-label="Wedding countdown">
+        <div class="countdown-item">
+          <span id="countdown-days">00</span>
+          <small>Hari</small>
+        </div>
+        <div class="countdown-item">
+          <span id="countdown-hours">00</span>
+          <small>Jam</small>
+        </div>
+        <div class="countdown-item">
+          <span id="countdown-minutes">00</span>
+          <small>Menit</small>
+        </div>
+        <div class="countdown-item">
+          <span id="countdown-seconds">00</span>
+          <small>Detik</small>
+        </div>
+      </div>
+
+      <button id="open-invitation-btn" class="opening-cover__button" type="button">
+        Open Invitation
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SPLIT SCREEN CONTAINER (Desktop Only)
+  ============================================================ -->
+  <div class="split-screen-container">
+    <!-- LEFT SIDE: PHOTO -->
+    <div class="split-video-section">
+      <img id="wedding-video" class="wedding-video" src="assets/image/gallery4.jpeg" alt="Wedding photo" />
+      <div class="video-overlay"></div>
+    </div>
+
+    <!-- RIGHT SIDE: MAIN CONTENT -->
+    <main id="main-content">
+
+    <!-- ── HERO ──────────────────────────────────────────────── -->
+    <!--
+      Replace the background-image URL in style.css (.hero)
+      with your own couple photo for best results.
+    -->
+    <section id="hero" class="hero animate-on-scroll">
+
+       <div class="hero-decoration"></div>
+
+
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <p class="hero-pre">The Wedding of</p>
+        <h1 class="hero-names">Hafid <span class="ampersand">&amp;</span> Lia</h1>
+
+        <div class="hero-divider">
+          <span></span>
+          <span class="diamond">&#9670;</span>
+          <span></span>
+        </div>
+
+        <p class="hero-date">Saturday, 30 May 2026</p>
+        <p class="hero-caption">A quiet beginning, a lifelong promise, and a day we would be honored to share with you.</p>
+
+        <button class="btn-open-invitation" onclick="scrollToSection('event-details')">
+          See Event Details
+        </button>
+      </div>
+
+      <div class="hero-scroll-hint" aria-hidden="true">
+        <span>Scroll</span>
+        <div class="scroll-arrow"></div>
+      </div>
+
+
+    </section>
+
+    <!-- ── QURAN VERSE ───────────────────────────────────────── -->
+    <section id="verse" class="section verse-section animate-on-scroll">
+      <div class="container">
+        <div class="verse-content animate-on-scroll">
+          <div class="verse-ornament" aria-hidden="true">&#10022;</div>
+          <div class="section-decoration"></div>
+
+          <p class="verse-arabic" lang="ar" dir="rtl">
+            وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍ لِّقَوْمٍ يَتَفَكَّرُونَ
+          </p>
+
+          <p class="verse-latin">
+            Wa min āyātihī an khalaqa lakum min anfusikum azwājal litaskunū ilayhā wa ja&lsquo;ala baynakum mawaddataw wa raḥmah, inna fī żālika la&rsquo;āyātil liqaumiy yatafakkarūn.
+          </p>
+
+          <blockquote class="verse-translation">
+            &ldquo;And of His signs is that He created for you from yourselves mates that you may find tranquility in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought.&rdquo;
+          </blockquote>
+
+          <p class="verse-source">— Surah Ar-Rum (30:21) —</p>
+
+          <div class="verse-ornament" aria-hidden="true">&#10022;</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="curve-divider curve-divider--married" aria-label="Section divider">
+      <svg class="curve-divider__shape" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C300,62 900,62 1200,0 L1200,200 C900,138 300,138 0,200 Z" />
+      </svg>
+      <p class="curve-divider__text">We Are Getting Married</p>
+    </section>
+
+    <!-- ── THANK YOU & COUPLE PROFILE ───────────────────────── -->
+    <section id="couple-profile" class="section couple-section animate-on-scroll">
+      <div class="container">
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">With Gratitude</p>
+          <h2>Terima Kasih</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+          <p class="section-desc">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.</p>
+        </header>
+
+        <div class="couple-list">
+          <article class="couple-card">
+            <div class="couple-photo-frame animate-on-scroll reveal-left">
+              <img src="assets/image/groom.jpeg" alt="Portrait of the groom" class="couple-photo" loading="lazy" />
+            </div>
+            <div class="couple-copy animate-on-scroll reveal-right">
+              <p class="couple-role">Mempelai Pria</p>
+              <h3 class="couple-name">Hafid Abdullah</h3>
+              <p class="couple-line">Putra dari Bapak Abdullah Karim</p>
+              <p class="couple-line">dan Ibu Siti Aisyah</p>
+            </div>
+          </article>
+
+          <article class="couple-card couple-card--reverse">
+            <div class="couple-photo-frame animate-on-scroll reveal-right">
+              <img src="assets/image/bride.jpeg" alt="Portrait of the bride" class="couple-photo" loading="lazy" />
+            </div>
+            <div class="couple-copy animate-on-scroll reveal-left">
+              <p class="couple-role">Mempelai Wanita</p>
+              <h3 class="couple-name">Lia Rahmawati</h3>
+              <p class="couple-line">Putri dari Bapak Rahmat Hidayat</p>
+              <p class="couple-line">dan Ibu Nuraini</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="curve-divider curve-divider--special-day" aria-label="Section divider">
+      <svg class="curve-divider__shape" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C300,62 900,62 1200,0 L1200,200 C900,138 300,138 0,200 Z" />
+      </svg>
+      <p class="curve-divider__text">Our Special Day</p>
+    </section>
+
+    <!-- ── EVENT DETAILS ─────────────────────────────────────── -->
+    <section id="event-details" class="section event-details-section animate-on-scroll">
+      <div class="container">
+
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">Save the Date</p>
+          <h2>Wedding Event Details</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+        </header>
+
+        <div class="event-cards animate-on-scroll">
+
+          <!-- Ceremony Card -->
+          <article class="event-card">
+            <h3>Akad Nikah</h3>
+            <p class="event-subtitle">Ceremony</p>
+
+            <div class="event-details-list">
+              <div class="event-detail-item">Saturday, 30 May 2026</div>
+              <div class="event-detail-item">08:00 – 10:00 AM (WIB)</div>
+              <div class="event-detail-item">Masjid Agung Al-Hikmah<br />Jl. Merdeka No. 1, Jakarta Pusat</div>
+              <div class="event-detail-item"><a class="map-link" href="https://maps.google.com/?q=Masjid+Agung+Al-Hikmah+Jakarta+Pusat" target="_blank" rel="noopener noreferrer">Open ceremony map</a></div>
+            </div>
+          </article>
+
+          <!-- Reception Card -->
+          <article class="event-card">
+            <h3>Walimatul &lsquo;Ursy</h3>
+            <p class="event-subtitle">Reception</p>
+
+            <div class="event-details-list">
+              <div class="event-detail-item">Saturday, 30 May 2026</div>
+              <div class="event-detail-item">11:00 AM – 02:00 PM (WIB)</div>
+              <div class="event-detail-item">Balai Kartini Convention Hall<br />Jl. Gatot Subroto No. 37, Jakarta Selatan</div>
+              <div class="event-detail-item"><a class="map-link" href="https://maps.google.com/?q=Balai+Kartini+Convention+Hall+Jakarta+Selatan" target="_blank" rel="noopener noreferrer">Open reception map</a></div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="curve-divider" aria-label="Section divider">
+      <svg class="curve-divider__shape" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C300,62 900,62 1200,0 L1200,200 C900,138 300,138 0,200 Z" />
+      </svg>
+      <p class="curve-divider__text">Kisah Kami</p>
+    </section>
+
+    <!-- ── OUR STORY ────────────────────────────────────────── -->
+    <section id="our-story" class="section our-story-section animate-on-scroll">
+      <div class="container">
+
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">Perjalanan Kami</p>
+          <h2>Our Story</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+        </header>
+
+        <div class="story-frame animate-on-scroll">
+          <div class="story-ticker" role="region" aria-label="Kisah perjalanan cinta kami">
+            <div class="story-ticker__inner">
+
+              <!-- ── Original set ── -->
+              <div class="story-chapter">
+                <span class="story-year">2019</span>
+                <h4 class="story-chapter__title">Awal Pertemuan</h4>
+                <p class="story-chapter__text">Kami pertama kali bertemu di sebuah acara kampus yang sederhana. Tak ada yang tahu saat itu, bahwa dari pertemuan singkat itu akan lahir sebuah kisah cinta yang indah dan penuh makna.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter">
+                <span class="story-year">2020</span>
+                <h4 class="story-chapter__title">Persahabatan yang Tumbuh</h4>
+                <p class="story-chapter__text">Dari sekadar kenalan, kami menjadi sahabat yang saling berbagi cerita dan mimpi. Setiap percakapan menjadi kenangan yang selalu kami rindukan.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter">
+                <span class="story-year">2021</span>
+                <h4 class="story-chapter__title">Jatuh Cinta</h4>
+                <p class="story-chapter__text">Perasaan itu datang perlahan, seperti fajar yang menyingsing. Tanpa disadari, satu sama lain telah menjadi bagian terpenting dalam kehidupan kami.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter">
+                <span class="story-year">2023</span>
+                <h4 class="story-chapter__title">Komitmen Bersama</h4>
+                <p class="story-chapter__text">Dengan penuh keyakinan, kami memilih untuk melangkah lebih jauh. Merangkai janji dan membangun fondasi cinta yang kuat untuk masa depan bersama.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter">
+                <span class="story-year">2026</span>
+                <h4 class="story-chapter__title">Menuju Pernikahan</h4>
+                <p class="story-chapter__text">Dan kini, dengan penuh syukur dan kebahagiaan, kami siap mengucapkan janji suci di hadapan Allah dan orang-orang terkasih. Sebuah babak baru yang indah dimulai.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <!-- ── Duplicate for seamless loop ── -->
+              <div class="story-chapter" aria-hidden="true">
+                <span class="story-year">2019</span>
+                <h4 class="story-chapter__title">Awal Pertemuan</h4>
+                <p class="story-chapter__text">Kami pertama kali bertemu di sebuah acara kampus yang sederhana. Tak ada yang tahu saat itu, bahwa dari pertemuan singkat itu akan lahir sebuah kisah cinta yang indah dan penuh makna.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter" aria-hidden="true">
+                <span class="story-year">2020</span>
+                <h4 class="story-chapter__title">Persahabatan yang Tumbuh</h4>
+                <p class="story-chapter__text">Dari sekadar kenalan, kami menjadi sahabat yang saling berbagi cerita dan mimpi. Setiap percakapan menjadi kenangan yang selalu kami rindukan.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter" aria-hidden="true">
+                <span class="story-year">2021</span>
+                <h4 class="story-chapter__title">Jatuh Cinta</h4>
+                <p class="story-chapter__text">Perasaan itu datang perlahan, seperti fajar yang menyingsing. Tanpa disadari, satu sama lain telah menjadi bagian terpenting dalam kehidupan kami.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter" aria-hidden="true">
+                <span class="story-year">2023</span>
+                <h4 class="story-chapter__title">Komitmen Bersama</h4>
+                <p class="story-chapter__text">Dengan penuh keyakinan, kami memilih untuk melangkah lebih jauh. Merangkai janji dan membangun fondasi cinta yang kuat untuk masa depan bersama.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+              <div class="story-chapter" aria-hidden="true">
+                <span class="story-year">2026</span>
+                <h4 class="story-chapter__title">Menuju Pernikahan</h4>
+                <p class="story-chapter__text">Dan kini, dengan penuh syukur dan kebahagiaan, kami siap mengucapkan janji suci di hadapan Allah dan orang-orang terkasih. Sebuah babak baru yang indah dimulai.</p>
+              </div>
+              <div class="story-ornament" aria-hidden="true">&#10022;</div>
+
+            </div><!-- end story-ticker__inner -->
+          </div><!-- end story-ticker -->
+          <p class="story-hint">arahkan kursor untuk menjeda</p>
+        </div><!-- end story-frame -->
+
+      </div>
+    </section>
+
+    <section class="curve-divider" aria-label="Section divider">
+      <svg class="curve-divider__shape" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C300,62 900,62 1200,0 L1200,200 C900,138 300,138 0,200 Z" />
+      </svg>
+      <p class="curve-divider__text">Momen Kami</p>
+    </section>
+
+    <!-- ── GALLERY ───────────────────────────────────────────── -->
+    <section id="gallery" class="section gallery-section animate-on-scroll">
+      <div class="container">
+
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">Our Moments</p>
+          <h2>Gallery</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+        </header>
+
+        <div class="gallery-grid animate-on-scroll" role="list">
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(0)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(0)" aria-label="Open photo 1">
+            <img src="assets/image/gallery.jpeg" alt="Wedding couple portrait" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(1)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(1)" aria-label="Open photo 2">
+            <img src="assets/image/gallery1.jpeg" alt="Wedding rings detail" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(2)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(2)" aria-label="Open photo 3">
+            <img src="assets/image/gallery2.jpeg" alt="Wedding ceremony flowers" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(3)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(3)" aria-label="Open photo 4">
+            <img src="assets/image/gallery3.jpeg" alt="Wedding reception venue" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(4)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(4)" aria-label="Open photo 5">
+            <img src="assets/image/gallery4.jpeg" alt="Couple walking together" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+          <figure class="gallery-item" role="listitem" onclick="openLightbox(5)" tabindex="0" onkeydown="if(event.key==='Enter')openLightbox(5)" aria-label="Open photo 6">
+            <img src="assets/image/gallery5.jpeg" alt="Wedding decoration" loading="lazy" />
+            <div class="gallery-overlay" aria-hidden="true"><span>View</span></div>
+          </figure>
+        </div>
+
+      </div>
+
+      <!-- Lightbox -->
+      <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <div class="lightbox-backdrop" onclick="closeLightbox()"></div>
+        <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close photo viewer">&#10005;</button>
+        <button class="lightbox-prev" onclick="changeLightbox(-1)" aria-label="Previous photo">&#8249;</button>
+        <button class="lightbox-next" onclick="changeLightbox(1)" aria-label="Next photo">&#8250;</button>
+        <div class="lightbox-content">
+          <img id="lightbox-img" src="" alt="Gallery photo enlarged" />
+          <p id="lightbox-counter" class="lightbox-counter"></p>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="curve-divider" aria-label="Section divider">
+      <svg class="curve-divider__shape" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 C300,62 900,62 1200,0 L1200,200 C900,138 300,138 0,200 Z" />
+      </svg>
+      <p class="curve-divider__text">Tanda Kasih</p>
+    </section>
+
+    <!-- ── DIGITAL ENVELOPE ──────────────────────────────────── -->
+    <section id="envelope" class="section envelope-section animate-on-scroll">
+      <div class="container">
+
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">A Heartfelt Gift</p>
+          <h2>Digital Envelope</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+          <p class="section-desc">Your blessings mean the world to us. Should you wish to send a gift, you may use the accounts below.</p>
+        </header>
+
+        <div class="envelope-cards animate-on-scroll">
+
+          <!-- Bank Card 1 -->
+          <div class="bank-card">
+            <div class="bank-top-bar"></div>
+            <div class="bank-logo">BCA</div>
+            <p class="bank-name">Bank Central Asia</p>
+            <p class="account-number" id="account-1">1234567890</p>
+            <p class="account-holder">a.n. Hafid Abdullah</p>
+            <img
+              class="qr-code"
+              src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=1234567890&color=A87C45&bgcolor=FFF8F0"
+              alt="QR code for BCA account 1234567890"
+              loading="lazy"
+            />
+            <button class="btn-copy" onclick="copyToClipboard('account-1', 'copy-success-1')">
+              <span class="copy-icon" aria-hidden="true">&#128203;</span> Copy Number
+            </button>
+            <p class="copy-success" id="copy-success-1" role="status" aria-live="polite">&#10003; Copied!</p>
+          </div>
+
+          <!-- Bank Card 2 -->
+          <div class="bank-card">
+            <div class="bank-top-bar"></div>
+            <div class="bank-logo">Mandiri</div>
+            <p class="bank-name">Bank Mandiri</p>
+            <p class="account-number" id="account-2">0987654321</p>
+            <p class="account-holder">a.n. Lia Rahmawati</p>
+            <img
+              class="qr-code"
+              src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=0987654321&color=A87C45&bgcolor=FFF8F0"
+              alt="QR code for Mandiri account 0987654321"
+              loading="lazy"
+            />
+            <button class="btn-copy" onclick="copyToClipboard('account-2', 'copy-success-2')">
+              <span class="copy-icon" aria-hidden="true">&#128203;</span> Copy Number
+            </button>
+            <p class="copy-success" id="copy-success-2" role="status" aria-live="polite">&#10003; Copied!</p>
+          </div>
+
+        </div>
+      </div>
+
+     
+
+    <!-- ── RSVP & WISHES ─────────────────────────────────────── -->
+    <section id="rsvp" class="section rsvp-section animate-on-scroll">
+      <div class="container">
+
+        <header class="section-header animate-on-scroll reveal-scale">
+          <p class="section-pre">Your Presence</p>
+          <h2>RSVP &amp; Wishes</h2>
+          <div class="divider-ornament">&#10022; &#10022; &#10022;</div>
+          <p class="section-desc">Confirm your attendance and leave us your heartfelt wishes.</p>
+        </header>
+
+        <div class="rsvp-layout animate-on-scroll">
+
+          <!-- Form -->
+          <form id="rsvp-form" class="rsvp-form" novalidate>
+            <div class="form-group">
+              <label for="guest-name">Your Name</label>
+              <input
+                type="text"
+                id="guest-name"
+                name="name"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+              />
+              <span class="field-error" id="error-name"></span>
+            </div>
+
+            <div class="form-group">
+              <label>Attendance</label>
+              <div class="radio-group" role="radiogroup" aria-required="true">
+                <label class="radio-label">
+                  <input type="radio" name="attendance" value="Attending" required />
+                  <span class="radio-custom" aria-hidden="true"></span>
+                  <span>Joyfully Attending &#127881;</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="attendance" value="Not Attending" />
+                  <span class="radio-custom" aria-hidden="true"></span>
+                  <span>Regretfully Declining</span>
+                </label>
+              </div>
+              <span class="field-error" id="error-attendance"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="guest-message">Your Wishes</label>
+              <textarea
+                id="guest-message"
+                name="message"
+                rows="4"
+                placeholder="Share your heartfelt wishes for the couple&#8230;"
+                required
+              ></textarea>
+              <span class="field-error" id="error-message"></span>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-submit">
+              <span class="btn-label">Send Wishes</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <!-- Guest Book -->
+          <div class="wishes-panel">
+            <h3 class="wishes-title">Guest Wishes</h3>
+            <div id="wishes-list" class="wishes-list" aria-live="polite" aria-label="Guest wishes">
+              <p class="wishes-status">Loading wishes&#8230;</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      
+
+    <!-- ── FOOTER ─────────────────────────────────────────────── -->
+    <footer id="footer" class="footer">
+      <div class="footer-inner">
+        <div class="footer-ornament" aria-hidden="true">&#10022; &#10022; &#10022;</div>
+        <p class="footer-thanks">Thank you for your love &amp; blessings</p>
+        <h2 class="footer-names">Hafid &amp; Lia</h2>
+        <p class="footer-date">30 &middot; 05 &middot; 2026</p>
+        <div class="footer-ornament" aria-hidden="true">&#10022; &#10022; &#10022;</div>
+        <p class="footer-copy">Made with &#10084;&#65039; for our special day</p>
+      </div>
+
+     
+
+  </main><!-- /#main-content -->
+    </div><!-- /#split-screen-container -->
+  </div>
+  <script defer src="script.js"></script>
+  <!-- <script defer src="js/flower-decoration.js"></script> -->
+</body>
+</html>
